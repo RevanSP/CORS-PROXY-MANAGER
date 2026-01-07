@@ -1,0 +1,20 @@
+  * {
+      font-family: 'Google Sans', sans-serif;
+
+  }
+
+  html {
+      background-image:
+          linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)),
+          url('neo.avif');
+      background-repeat: repeat;
+      background-attachment: scroll;
+      background-size: 30% auto;
+
+  }
+
+  @media (max-width: 768px) {
+      html {
+          background-size: 100% auto;
+      }
+  }

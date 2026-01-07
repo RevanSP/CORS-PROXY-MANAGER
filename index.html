@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS Proxy Manager</title>
+    <link rel="icon" type="image/jpg"
+        href="https://img.freepik.com/premium-vector/setting-approved-neo-brutalism-illustration-pack_645127-223.jpg" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="h-screen flex justify-center items-center px-4 ">
+    <dialog id="update" class="modal">
+        <div class="modal-box border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] bg-cyan-100">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+            </form>
+            <h3 class="text-lg font-bold uppercase text-cyan-600">Update Domain</h3>
+            <div class="py-4">
+                <input id="updateUrlInput" type="text" class="text-xs bg-white input input-sm w-full border-2 border-black rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]"
+                    placeholder="https://example.com" />
+            </div>
+            <div class="modal-action">
+                <div class="join">
+                    <input id="updatePinInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="text-xs bg-white input input-sm bordered join-item w-14 flex items-center gap-2 rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] border-2 border-black"
+                        placeholder="PIN" />
+                    <button id="updateBtn" onclick="updateDomain()" disabled class="btn btn-sm join-item bg-cyan-600 text-cyan-200 border-2 border-black rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]">
+                        Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="delete_confirm" class="modal">
+        <div class="modal-box border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] bg-cyan-100">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+            </form>
+            <h3 class="text-lg font-bold uppercase text-cyan-600">Confirm Delete</h3>
+            <p class="py-4 text-xs">Are you sure you want to delete this domain?</p>
+            <div class="modal-action">
+                <div class="join">
+                    <input id="deletePinInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="text-xs bg-white input input-sm bordered join-item w-14 flex items-center gap-2 rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] border-2 border-black"
+                        placeholder="PIN" />
+                    <button id="deleteBtn" onclick="confirmDelete()" disabled class="btn btn-sm join-item bg-cyan-600 text-cyan-200 border-2 border-black rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="card bg-cyan-300 border-2 border-black max-w-3xl w-full shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+        <div class="card-body p-6">
+            <h2 class="card-title flex uppercase justify-center items-center font-bold text-xl">
+                <i data-lucide="flame" class="w-5 text-blue-600"></i>
+                CORS Proxy Manager
+            </h2>
+
+            <div class="join mt-5">
+                <input id="urlInput" type="text" class="text-xs bg-white input input-sm bordered join-item w-full flex items-center gap-2 rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] border-2 border-black"
+                    placeholder="https://example.com" />
+                <input id="pinInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="text-xs bg-white input input-sm bordered join-item w-14 flex items-center gap-2 rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] border-2 border-black"
+                    placeholder="PIN" />
+                <button class="font-bold btn bg-cyan-200 text-cyan-600 btn-sm text-xs btn-square border-2 rounded-none border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] join-item" id="submitBtn"
+                    onclick="addDomain()" disabled>
+                    <i data-lucide='check-circle' class="w-4"></i>
+                </button>
+            </div>
+
+            <input type="text" id="searchInput" class="mt-2 text-xs bg-white input input-sm w-full border-2 border-black rounded-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+  transition-all duration-200 ease-in-out
+  hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] !text-black
+  hover:translate-x-[2px] hover:translate-y-[2px]
+  active:shadow-none active:translate-x-[3px] active:translate-y-[3px]" placeholder="Search Domain ..." />
+
+            <div class="overflow-x-auto mt-2">
+                <table class="table table-xs">
+                    <thead>
+                        <tr>
+                            <th>ALLOWED DOMAINS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="domainTableBody">
+                        <tr id="loadingIndicator" class="hidden">
+                            <td colspan="2" class="text-center py-3">
+                                <span class="loading loading-spinner loading-sm text-cyan-600"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>ALLOWED DOMAINS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div id="emptyState" class="hidden text-center py-4 bg-white border-2 border-black">
+                <p class="text-sm font-bold uppercase">No domains added yet</p>
+            </div>
+
+            <div class="join mt-4 flex justify-center">
+                <button id="prevBtn" onclick="changePage(-1)"
+                    class="join-item btn btn-square btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] bg-cyan-200 text-cyan-600">«</button>
+                <button
+                    class="join-item btn btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out bg-cyan-600 text-cyan-200 hover:bg-cyan-200 hover:text-cyan-600"
+                    id="pageInfo">Page 1</button>
+                <button id="nextBtn" onclick="changePage(1)"
+                    class="join-item btn btn-square btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px] bg-cyan-200 text-cyan-600">»</button>
+            </div>
+
+            <div class="flex justify-center space-x-4 mt-5">
+                <a href="https://www.instagram.com/m9nokuro" target="_blank" class="btn bg-cyan-200 text-cyan-600 btn-square btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]">
+                    <i data-lucide="instagram" class="w-4"></i>
+                </a>
+                <a href="https://github.com/RevanSP" target="_blank" class="btn btn-square bg-cyan-200 text-cyan-600 btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]">
+                    <i data-lucide="github" class="w-4"></i>
+                </a>
+                <a href="https://web.facebook.com/profile.php?id=100082958149027" target="_blank" class="btn bg-cyan-200 text-cyan-600 btn-square btn-sm text-xs border-2 rounded border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] 
+                    transition-all duration-200 ease-in-out
+                    hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] 
+                    hover:translate-x-[2px] hover:translate-y-[2px]
+                    active:shadow-none active:translate-x-[3px] active:translate-y-[3px]">
+                    <i data-lucide="facebook" class="w-4"></i>
+                </a>
+            </div>
+            <h3 class="text-center mt-2 font-bold">
+                ReiivanTheOnlyOne.
+            </h3>
+        </div>
+    </div>
+
+    <div id="toast"
+        class="toast !z-50 opacity-0 pointer-events-none transition-opacity duration-500 bottom-4 right-4 fixed">
+        <div id="toastAlert"
+            class="alert border-2 border-black rounded-xs shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] bg-cyan-200 text-cyan-700">
+            <span id="toastMessage" class="flex text-xs items-center"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
